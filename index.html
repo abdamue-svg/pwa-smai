@@ -1,8 +1,48 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aplikasi SMAI</title><style>
-body{font-family:Arial,sans-serif;background:#f4f6f3;color:#24352a;margin:0;padding:32px}
-main{max-width:520px;margin:8vh auto;background:white;padding:28px;border-radius:18px;box-shadow:0 4px 24px #0001}
-a{display:block;margin:14px 0;padding:16px;background:#375e47;color:white;text-decoration:none;border-radius:12px;font-weight:bold}
-</style></head><body><main><h1>Aplikasi SMAI</h1><p>Pilih aplikasi yang akan dibuka:</p>
-<a href="./admin/">SMAI Admin</a><a href="./guru/">Portal Guru SMAI</a></main></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#41705d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Portal Guru SMAI</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#f4f6f3; }
+    body { font-family:Arial, sans-serif; }
+    #app { position:fixed; inset:0; width:100%; height:100%; }
+    iframe { display:block; width:100%; height:100%; border:0; background:white; }
+    #fallback { display:none; position:fixed; z-index:2; left:12px; right:12px; bottom:12px;
+      padding:12px 14px; border-radius:12px; background:#fff; color:#26352b;
+      box-shadow:0 2px 14px rgba(0,0,0,.16); font-size:14px; line-height:1.45; }
+    #fallback a { color:#176b43; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <iframe id="smaiApp" src="https://script.google.com/macros/s/AKfycbww7uRiRbgsFCEIx_GYFLxdNZ0tBRFcDBqiM3xZQFed-_JKaXHFrrpGs6Xz7fMlQAr0/exec?guru=1" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+  </main>
+  <aside id="fallback">
+    Jika aplikasi tidak tampil, buka langsung:
+    <a href="https://script.google.com/macros/s/AKfycbww7uRiRbgsFCEIx_GYFLxdNZ0tBRFcDBqiM3xZQFed-_JKaXHFrrpGs6Xz7fMlQAr0/exec?guru=1" target="_blank" rel="noopener">Buka Portal Guru SMAI</a>
+  </aside>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(function(err) {
+          console.warn('Service worker tidak dapat dipasang:', err);
+        });
+      });
+    }
+    // Fallback is available without intercepting or caching the Apps Script app.
+    setTimeout(function() {
+      const frame = document.getElementById('smaiApp');
+      if (!frame || !frame.contentWindow) document.getElementById('fallback').style.display = 'block';
+    }, 12000);
+  </script>
+</body>
+</html>
