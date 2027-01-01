@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Koneksi SMAI</title>
+</head>
+<body>
+  <h2>Uji Koneksi GitHub ke Apps Script</h2>
+  <button id="uji">UJI KONEKSI</button>
+  <p id="status">Belum diuji.</p>
+
+  <iframe
+    id="bridge"
+    src="URL_WEB_APP_BACKUP?bridge=1"
+    style="display:none">
+  </iframe>
+
+  <script>
+    const GAS_ORIGIN = 'https://script.google.com/macros/s/AKfycbxr8UsD5PRP43I0l0ft0RWhvZBPT4swbrcQI69ohcuo_GblVIIirdUz_voQcE3XSFRV/exec';
+    const frame = document.getElementById('bridge');
+    const status = document.getElementById('status');
+
+    document.getElementById('uji').addEventListener('click', function () {
+      status.textContent = 'Menghubungi Apps Script...';
+
+      frame.contentWindow.postMessage({
+        type: 'SMAI_BRIDGE_PING',
+        requestId: 'uji-' + Date.now()
+      }, GAS_ORIGIN);
+    });
+
+    window.addEventListener('message', function (event) {
+      if (event.origin !== GAS_ORIGIN) return;
+      if (event.source !== frame.contentWindow) return;
+
+      if (event.data.type === 'SMAI_BRIDGE_PONG') {
+        status.textContent =
+          'BERHASIL: ' + event.data.result.message;
+      } else if (event.data.type === 'SMAI_BRIDGE_ERROR') {
+        status.textContent =
+          'GAGAL: ' + event.data.message;
+      }
+    });
+  </script>
+</body>
+</html>
