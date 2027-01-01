@@ -74,7 +74,7 @@
   });
 
   window.addEventListener('message', function (event) {
-    if (event.source !== frame.contentWindow) return;
+    if (!event.origin.endsWith('.googleusercontent.com')) return;
 
     if (!/^https:\/\/[a-z0-9.-]+$/i.test(event.origin)) return;
     if (!event.origin.endsWith('.googleusercontent.com')) return;
