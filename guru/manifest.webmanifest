@@ -1,23 +1,23 @@
 {
   "id": "./",
-  "name": "Portal Guru SMAI",
-  "short_name": "Portal Guru",
-  "description": "Aplikasi Sistem Administrasi SMAI",
+  "name": "Sistem Adm SMAI - Guru",
+  "short_name": "SMAI Guru",
+  "description": "Portal Guru, Pengelola, dan Pembimbing SMAI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f4f6f3",
-  "theme_color": "#41705d",
+  "theme_color": "#375e47",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
