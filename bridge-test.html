@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -37,92 +38,97 @@
   </style>
 </head>
 <body>
-  <div class="kartu">
-    <h2>Uji Koneksi GitHub ke Apps Script</h2>
-    <button id="uji">UJI KONEKSI</button>
-    <p id="status">Menunggu bridge Apps Script...</p>
-  </div>
+<div class="kartu">
+  <h2>Uji Koneksi GitHub ke Apps Script</h2>
+  <button id="uji">UJI KONEKSI</button>
+  <p id="status">Menunggu bridge Apps Script...</p>
+</div>
 
-  <iframe
-    id="bridge"
-    src="https://script.google.com/macros/s/AKfycbxr8UsD5PRP43I0l0ft0RWhvZBPT4swbrcQI69ohcuo_GblVIIirdUz_voQcE3XSFRV/exec?bridge=1"
-    style="display:none">
-  </iframe>
+<iframe
+  id="bridge"
+  src="https://script.google.com/macros/s/AKfycbxr8UsD5PRP43I0l0ft0RWhvZBPT4swbrcQI69ohcuo_GblVIIirdUz_voQcE3XSFRV/exec?bridge=1"
+  style="display:none">
+</iframe>
 
-  <script>
-  (function () {
-    'use strict';
+<script>
+(function () {
+  'use strict';
 
-    const frame = document.getElementById('bridge');
-    const status = document.getElementById('status');
-    const button = document.getElementById('uji');
+  const frame = document.getElementById('bridge');
+  const status = document.getElementById('status');
+  const button = document.getElementById('uji');
 
-    let bridgeOrigin = '';
-    let siap = false;
-    let requestId = '';
+  let bridgeOrigin = '';
+  let siap = false;
+  let requestId = '';
 
-    function originValid(origin) {
-      return /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i.test(origin);
+  frame.addEventListener('load', function () {
+    siap = true;
+    bridgeOrigin = '';
+
+    status.textContent = 'Iframe dimuat. Mengenali bridge...';
+
+    frame.contentWindow.postMessage({
+      type: 'SMAI_BRIDGE_HELLO'
+    }, '*');
+  });
+
+  window.addEventListener('message', function (event) {
+    if (event.source !== frame.contentWindow) return;
+
+    if (!/^https:\/\/[a-z0-9.-]+$/i.test(event.origin)) return;
+    if (!event.origin.endsWith('.googleusercontent.com')) return;
+
+    const data = event.data;
+    if (!data || typeof data !== 'object') return;
+
+    if (data.type === 'SMAI_BRIDGE_READY') {
+      bridgeOrigin = event.origin;
+      status.textContent =
+        'BRIDGE DIKENALI: ' + bridgeOrigin +
+        '. Silakan klik UJI KONEKSI.';
+      return;
     }
 
-    frame.addEventListener('load', function () {
-      siap = true;
-      status.textContent = 'Iframe dimuat. Mengenali alamat bridge...';
+    if (data.type === 'SMAI_BRIDGE_PONG') {
+      if (data.requestId !== requestId) return;
 
-      frame.contentWindow.postMessage({
-        type: 'SMAI_BRIDGE_HELLO'
-      }, '*');
-    });
+      status.textContent =
+        'BERHASIL: ' +
+        (data.result && data.result.message
+          ? data.result.message
+          : 'Koneksi Apps Script berhasil.');
+      return;
+    }
 
-    window.addEventListener('message', function (event) {
-      if (event.source !== frame.contentWindow) return;
-      if (!originValid(event.origin)) return;
+    if (data.type === 'SMAI_BRIDGE_ERROR') {
+      if (data.requestId !== requestId) return;
+      status.textContent = 'GAGAL: ' + data.message;
+    }
+  });
 
-      const data = event.data;
-      if (!data) return;
+  button.addEventListener('click', function () {
+    if (!siap) {
+      status.textContent = 'Iframe belum selesai dimuat.';
+      return;
+    }
 
-      if (data.type === 'SMAI_BRIDGE_READY') {
-        bridgeOrigin = event.origin;
-        status.textContent = 'Bridge siap. Silakan klik UJI KONEKSI.';
-        return;
-      }
+    if (!bridgeOrigin) {
+      status.textContent =
+        'Bridge belum dikenali. Muat ulang halaman.';
+      return;
+    }
 
-      if (data.type === 'SMAI_BRIDGE_PONG') {
-        if (data.requestId !== requestId) return;
-        status.textContent =
-          'BERHASIL: ' +
-          (data.result && data.result.message
-            ? data.result.message
-            : 'Koneksi Apps Script berhasil.');
-        return;
-      }
+    requestId = 'uji-' + Date.now();
 
-      if (data.type === 'SMAI_BRIDGE_ERROR') {
-        if (data.requestId !== requestId) return;
-        status.textContent = 'GAGAL: ' + data.message;
-      }
-    });
+    status.textContent = 'Menghubungi Apps Script...';
 
-    button.addEventListener('click', function () {
-      if (!siap) {
-        status.textContent = 'Iframe belum selesai dimuat. Tunggu sebentar.';
-        return;
-      }
-
-      if (!bridgeOrigin) {
-        status.textContent = 'Alamat bridge belum dikenali. Muat ulang halaman.';
-        return;
-      }
-
-      requestId = 'uji-' + Date.now();
-      status.textContent = 'Menghubungi Apps Script...';
-
-      frame.contentWindow.postMessage({
-        type: 'SMAI_BRIDGE_PING',
-        requestId: requestId
-      }, bridgeOrigin);
-    });
-  })();
-  </script>
+    frame.contentWindow.postMessage({
+      type: 'SMAI_BRIDGE_PING',
+      requestId: requestId
+    }, bridgeOrigin);
+  });
+})();
+</script>
 </body>
 </html>
